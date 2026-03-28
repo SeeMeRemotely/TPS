@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tulsa Public Schools Bond — 70% Resolution</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d45;
+    --accent: #f5a623;
+    --accent2: #4ecdc4;
+    --accent3: #e74c3c;
+    --accent4: #9b59b6;
+    --text: #e8edf5;
+    --muted: #6b7a99;
+    --total: 200981510;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  header {
+    padding: 40px 48px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .header-left h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 64px);
+    letter-spacing: 2px;
+    line-height: 1;
+    color: var(--text);
+  }
+  .header-left h1 span { color: var(--accent); }
+  .header-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .total-pill {
+    background: var(--accent);
+    color: #000;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    padding: 10px 24px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .total-pill small {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .main { padding: 32px 48px; max-width: 1400px; margin: 0 auto; }
+
+  /* insight bar */
+  .insights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: border-color 0.2s;
+  }
+  .insight-card:hover { border-color: var(--accent); }
+  .insight-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .insight-card.orange::before { background: var(--accent); }
+  .insight-card.teal::before { background: var(--accent2); }
+  .insight-card.red::before { background: var(--accent3); }
+  .insight-card.purple::before { background: var(--accent4); }
+  .insight-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .insight-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+  }
+  .insight-card.orange .insight-value { color: var(--accent); }
+  .insight-card.teal .insight-value { color: var(--accent2); }
+  .insight-card.red .insight-value { color: var(--accent3); }
+  .insight-card.purple .insight-value { color: var(--accent4); }
+  .insight-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* chart + table layout */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 900px) { .content-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* treemap */
+  #treemap {
+    padding: 16px;
+    min-height: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tree-row { display: flex; gap: 6px; }
+  .tree-cell {
+    border-radius: 6px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+    min-height: 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .tree-cell:hover { filter: brightness(1.2); transform: scale(1.01); z-index: 2; }
+  .tree-cell .cell-name {
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .tree-cell .cell-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 2px;
+  }
+  .tree-cell .cell-pct {
+    position: absolute;
+    top: 8px; right: 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* bar chart */
+  #barchart { padding: 16px 20px; }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+    transition: background 0.15s;
+  }
+  .bar-row:hover { background: var(--surface2); }
+  .bar-row.active { background: var(--surface2); border-left: 2px solid var(--accent); padding-left: 4px; }
+  .bar-label {
+    font-size: 11px;
+    color: var(--muted);
+    width: 150px;
+    flex-shrink: 0;
+    line-height: 1.3;
+  }
+  .bar-track {
+    flex: 1;
+    height: 20px;
+    background: var(--bg);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(0.16,1,0.3,1);
+    position: relative;
+  }
+  .bar-fill::after {
+    content: attr(data-val);
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: rgba(0,0,0,0.7);
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  /* drilldown */
+  .drilldown {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 32px;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .drilldown-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .drilldown-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+  .drilldown-total {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+  }
+  .drilldown-items { padding: 0; }
+  .drilldown-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .drilldown-item:last-child { border-bottom: none; }
+  .drilldown-item:hover { background: var(--surface2); }
+  .item-name { font-size: 13px; line-height: 1.4; }
+  .item-bar-wrap { width: 120px; }
+  .item-bar-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .item-bar-fill { height: 100%; border-radius: 3px; }
+  .item-amount {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .item-pct {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  /* hidden findings */
+  .findings {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent3);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+  .findings h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    color: var(--accent3);
+    margin-bottom: 16px;
+  }
+  .finding-list { display: flex; flex-direction: column; gap: 12px; }
+  .finding {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border-radius: 6px;
+  }
+  .finding-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .finding-text { font-size: 13px; line-height: 1.6; color: var(--text); }
+  .finding-text strong { color: var(--accent); }
+
+  /* tooltip */
+  #tooltip {
+    position: fixed;
+    background: #1a2235;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 999;
+    display: none;
+    max-width: 240px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  #tooltip .tt-name { font-weight: 600; margin-bottom: 4px; color: var(--accent); }
+  #tooltip .tt-val { font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+  #tooltip .tt-pct { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+  .select-hint {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 10px;
+  }
+
+  .flag { 
+    display: inline-block;
+    background: var(--accent3);
+    color: #fff;
+    font-size: 9px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+    font-weight: 600;
+  }
+  .flag.yellow { background: var(--accent); color: #000; }
+
+
+  /* ===== MOBILE RESPONSIVE UPGRADE ===== */
+  html { -webkit-text-size-adjust: 100%; }
+  body { overflow-x: hidden; }
+
+  nav {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .tab { scroll-snap-align: start; }
+
+  @media (max-width: 1100px) {
+    .view, .main { padding-left: 24px !important; padding-right: 24px !important; }
+    header { padding-left: 24px !important; padding-right: 24px !important; }
+    .hero { padding-top: 24px; padding-bottom: 32px; }
+    .prop-view-header h2 { font-size: 40px; }
+    .top-bar-wrap { width: 150px; }
+  }
+
+  @media (max-width: 760px) {
+    header {
+      padding: 18px 16px 16px !important;
+      align-items: flex-start !important;
+      gap: 14px !important;
+    }
+    .header-left,
+    .header-left h1,
+    .header-sub,
+    .total-pill,
+    .hero-label,
+    .hero-sub,
+    .prop-view-header,
+    .pv-sub {
+      max-width: 100%;
+    }
+    .header-left h1 {
+      font-size: clamp(28px, 10vw, 44px) !important;
+      letter-spacing: 1px !important;
+    }
+    .header-sub,
+    .hero-label,
+    .section-title,
+    .panel-title,
+    .pv-sub,
+    .context-label {
+      font-size: 10px !important;
+      letter-spacing: 2px !important;
+      line-height: 1.5;
+    }
+    .total-pill {
+      width: 100%;
+      font-size: 24px !important;
+      line-height: 1.05;
+      padding: 12px 14px !important;
+    }
+    .main,
+    .view {
+      padding: 18px 16px 28px !important;
+    }
+    .hero {
+      padding: 12px 0 24px;
+      margin-bottom: 24px;
+    }
+    .hero-total {
+      font-size: clamp(40px, 16vw, 68px) !important;
+      letter-spacing: 2px !important;
+      line-height: 0.95;
+      overflow-wrap: anywhere;
+    }
+    .hero-sub {
+      font-size: 13px !important;
+      line-height: 1.5;
+      margin-top: 12px !important;
+    }
+    nav {
+      top: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .tab {
+      padding: 13px 14px !important;
+      font-size: 10px !important;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+    }
+
+    .prop-cards,
+    .insights,
+    .fee-grid,
+    .fleet-grid,
+    .compare-grid,
+    .content-grid,
+    .iv-grid {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+
+    .prop-card,
+    .insight-card,
+    .fee-card,
+    .compare-card,
+    .fleet-card,
+    .panel,
+    .findings,
+    .compare-panel,
+    .device-split,
+    .fleet-visual,
+    .context-bar {
+      border-radius: 10px !important;
+    }
+
+    .prop-card,
+    .insight-card,
+    .fee-card,
+    .compare-card,
+    .findings,
+    .compare-panel,
+    .device-split,
+    .fleet-visual {
+      padding: 16px !important;
+    }
+
+    .prop-name { font-size: 20px !important; }
+    .prop-amount,
+    .fee-amount {
+      font-size: 30px !important;
+      letter-spacing: 1px !important;
+    }
+    .prop-share,
+    .fee-pct,
+    .insight-sub,
+    .finding-text,
+    .concern-text,
+    .fleet-sub {
+      font-size: 12px !important;
+      line-height: 1.55;
+    }
+    .open-hint { margin-top: 10px !important; }
+
+    .stacked-bar {
+      height: auto !important;
+      min-height: 44px;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: transparent !important;
+      overflow: visible !important;
+    }
+    .stacked-seg {
+      min-height: 44px;
+      border-radius: 6px;
+      flex: 1 1 calc(50% - 2px);
+      width: auto !important;
+    }
+    .stacked-seg span {
+      font-size: 10px;
+      white-space: normal !important;
+      text-align: center;
+      line-height: 1.2;
+      padding: 6px 8px !important;
+    }
+    .stacked-legend { gap: 10px !important; }
+    .legend-item { font-size: 11px !important; }
+
+    .top-item {
+      grid-template-columns: auto 1fr !important;
+      align-items: start !important;
+      gap: 10px 12px !important;
+      padding: 12px !important;
+    }
+    .top-info { grid-column: 2; }
+    .top-bar-wrap {
+      grid-column: 1 / -1;
+      width: 100% !important;
+    }
+    .top-amount {
+      grid-column: 1 / -1;
+      text-align: left !important;
+      font-size: 22px !important;
+    }
+    .top-name { font-size: 13px !important; }
+
+    .concern,
+    .finding {
+      flex-direction: column;
+      gap: 10px !important;
+      padding: 14px !important;
+    }
+    .concern-tag { align-self: flex-start; }
+
+    .panel-header,
+    .drilldown-header,
+    .iv-panel-header,
+    .iv-dd-header {
+      padding: 14px 16px !important;
+      gap: 8px !important;
+      align-items: flex-start !important;
+    }
+
+    #treemap,
+    #barchart,
+    .iv-bar-chart {
+      padding: 14px 12px !important;
+    }
+
+    .tree-row {
+      flex-direction: column;
+      gap: 8px !important;
+    }
+    .tree-cell {
+      min-height: 92px !important;
+      width: 100% !important;
+      flex: none !important;
+      padding: 12px !important;
+    }
+    .tree-cell .cell-name {
+      font-size: 12px !important;
+      line-height: 1.35 !important;
+      max-width: calc(100% - 48px);
+    }
+    .tree-cell .cell-val { font-size: 11px !important; }
+    .tree-cell .cell-pct {
+      font-size: 18px !important;
+      top: 10px !important;
+      right: 10px !important;
+    }
+
+    .bar-row,
+    .iv-bar-row {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 6px !important;
+      padding: 8px 8px !important;
+      margin-bottom: 8px !important;
+    }
+    .bar-label,
+    .iv-bar-label {
+      width: auto !important;
+      font-size: 12px !important;
+      color: var(--text) !important;
+    }
+    .bar-track,
+    .iv-bar-track {
+      width: 100%;
+      min-height: 22px;
+    }
+    .bar-fill::after,
+    .iv-bar-fill::after {
+      font-size: 9px !important;
+      right: 8px !important;
+    }
+
+    .drilldown,
+    .iv-drilldown {
+      margin-bottom: 20px !important;
+    }
+    .drilldown-title,
+    .iv-dd-title {
+      font-size: 19px !important;
+      line-height: 1.1;
+    }
+    .drilldown-total,
+    .iv-dd-total {
+      font-size: 12px !important;
+      line-height: 1.5;
+    }
+
+    .drilldown-item,
+    .iv-dd-item {
+      grid-template-columns: 1fr !important;
+      gap: 8px !important;
+      align-items: start !important;
+      padding: 12px 16px !important;
+    }
+    .item-name,
+    .iv-dd-name {
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+    }
+    .item-bar-wrap,
+    .iv-dd-bar-wrap {
+      width: 100% !important;
+    }
+    .item-amount,
+    .iv-dd-amount,
+    .item-pct,
+    .iv-dd-pct {
+      text-align: left !important;
+    }
+    .item-amount,
+    .iv-dd-amount {
+      font-size: 13px !important;
+    }
+
+    .device-row {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 6px !important;
+      margin-bottom: 16px !important;
+    }
+    .device-label,
+    .device-amount {
+      width: auto !important;
+      text-align: left !important;
+    }
+    .device-track {
+      width: 100%;
+      min-height: 28px;
+    }
+    .device-ratio {
+      padding-left: 0 !important;
+      font-size: 11px !important;
+      line-height: 1.5;
+    }
+
+    .context-bar {
+      padding: 16px !important;
+      align-items: flex-start !important;
+    }
+    .context-total {
+      margin-left: 0 !important;
+      width: 100%;
+      font-size: 16px !important;
+    }
+    .context-pills { gap: 6px !important; }
+    .cpill {
+      font-size: 10px !important;
+      padding: 6px 10px !important;
+    }
+
+    .compare-row {
+      align-items: flex-start !important;
+      gap: 10px;
+      font-size: 12px !important;
+    }
+    .compare-row .prop-label { padding-right: 8px; }
+    #tooltip {
+      max-width: min(240px, calc(100vw - 24px)) !important;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .main,
+    .view,
+    header {
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+    }
+    .hero-total { font-size: clamp(34px, 15vw, 54px) !important; }
+    .prop-view-header h2 { font-size: 30px !important; letter-spacing: 1px !important; }
+    .prop-amount,
+    .fee-amount { font-size: 26px !important; }
+    .stacked-seg { flex-basis: 100%; }
+    .compare-panel h3,
+    .findings h3,
+    .device-split h3,
+    .fleet-visual h3 {
+      font-size: 20px !important;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Tulsa Public Schools<br><span>Bond Proposition</span></h1>
+    <div class="header-sub">70% Resolution Category · Maximum Learning Opportunities · FY Analysis</div>
+  </div>
+  <div class="total-pill">
+    <small>Total Bond</small>
+    $200,981,510
+  </div>
+</header>
+
+<div class="main">
+
+  <div class="insights">
+    <div class="insight-card orange">
+      <div class="insight-label">Largest Single Category</div>
+      <div class="insight-value">30.5%</div>
+      <div class="insight-sub">Instructional Materials — $61.3M of the total bond</div>
+    </div>
+    <div class="insight-card teal">
+      <div class="insight-label">Line Items in Bond</div>
+      <div class="insight-value">42</div>
+      <div class="insight-sub">Across 11 major spending categories</div>
+    </div>
+    <div class="insight-card red">
+      <div class="insight-label">Contingency / Mgmt Fees</div>
+      <div class="insight-value">$5.5M</div>
+      <div class="insight-sub">2.7% off the top before a classroom sees a dollar</div>
+    </div>
+    <div class="insight-card purple">
+      <div class="insight-label">Career / Post-Secondary</div>
+      <div class="insight-value">$40.9M</div>
+      <div class="insight-sub">20.4% — largest facility investment category</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- Treemap -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Spending Map — Click to drill down</div>
+      </div>
+      <div id="treemap"></div>
+    </div>
+
+    <!-- Bar chart -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Category Comparison — % of Total Bond</div>
+      </div>
+      <div id="barchart"></div>
+    </div>
+  </div>
+
+  <!-- Drilldown -->
+  <div class="drilldown" id="drilldown">
+    <div class="select-hint">▲ CLICK A CATEGORY ABOVE TO SEE LINE-ITEM BREAKDOWN</div>
+  </div>
+
+  <!-- Findings -->
+  <div class="findings">
+    <h3>🔍 What's Hidden in These Numbers</h3>
+    <div class="finding-list">
+      <div class="finding">
+        <div class="finding-icon">💰</div>
+        <div class="finding-text"><strong>$5.5M is committed before a single student benefits.</strong> "Contingency, inflation, and bond management fees" is a top-line deduction. That's 2.7% of the total bond going to administrative overhead and cost buffers — before any classroom, program, or facility gets funded.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">📚</div>
+        <div class="finding-text"><strong>Instructional Materials is a $61.3M catch-all.</strong> With 22 line items inside it, this is by far the most complex category. It includes everything from a $100K anonymous bullying reporting app to $12.8M for multilingual/dual language resources. The range is 128:1 from smallest to largest line item.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">🏟️</div>
+        <div class="finding-text"><strong>Athletics gets $40.6M — nearly as much as post-secondary career prep.</strong> Football/soccer stadiums + baseball/softball upgrades alone = $20M. Weight room equipment = $6.4M. Compare that to playgrounds ($4.5M) and STEM labs ($5M).</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">👶</div>
+        <div class="finding-text"><strong>Early childhood is underfunded relative to older grades.</strong> Pre-K + Montessori together = $10.86M (5.4% of bond). The $9M East Tulsa expansion is the only major early childhood construction project. Career academies at the high school end get 3.8× more.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">🏫</div>
+        <div class="finding-text"><strong>Site allocations are formula-based and thin.</strong> $11.55M for school site repairs at $70/student implies ~165,000 students — but spread across all district sites, that's a minimal per-campus budget for physical repairs and remodeling.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">🖥️</div>
+        <div class="finding-text"><strong>Software and digital tools are woven throughout.</strong> Between the LMS ($1.65M), multilingual tech ($12.8M), behavior management software ($100K), secondary credit recovery software ($2.75M), and athlete safety tech ($666K) — the digital spend is fragmented across categories, making it harder to evaluate as a coherent tech investment.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+const TOTAL = 200981510;
+
+const categories = [
+  {
+    name: "Instructional Materials",
+    short: "Instructional",
+    total: 61291518,
+    color: "#4ecdc4",
+    items: [
+      { name: "Multilingual learner & dual language tech", amount: 12818500 },
+      { name: "ELA and intervention curriculum", amount: 9300000 },
+      { name: "Assessment tools and resources", amount: 7500000 },
+      { name: "Pre-K curriculum", amount: 2532540 },
+      { name: "Math core curriculum & intervention", amount: 5109000 },
+      { name: "Science & social studies resources", amount: 4110000 },
+      { name: "Software for special education", amount: 4720000 },
+      { name: "Secondary intervention software", amount: 2750000 },
+      { name: "Teacher professional learning", amount: 2148000 },
+      { name: "Instructional learning management system", amount: 1650000 },
+      { name: "Family communication tool", amount: 1022000 },
+      { name: "School clinic equipment & spaces", amount: 1410000 },
+      { name: "World language curriculum", amount: 2300000 },
+      { name: "MTSS progress monitoring tool", amount: 1450478 },
+      { name: "Universal climate & culture survey", amount: 700000 },
+      { name: "Summer programming", amount: 1000000 },
+      { name: "Elementary/middle counselor curriculum", amount: 150000 },
+      { name: "Health and PE curriculum", amount: 125000 },
+      { name: "Montessori instructional materials", amount: 296000 },
+      { name: "Behavior management software upgrade", amount: 100000 },
+      { name: "Anonymous bullying reporting software", amount: 100000 },
+    ]
+  },
+  {
+    name: "Post-Secondary & Career Academies",
+    short: "Career/Post-Sec",
+    total: 40900000,
+    color: "#f5a623",
+    items: [
+      { name: "Career tech program & academy upgrades", amount: 25150000 },
+      { name: "College & career advisory spaces in HS", amount: 15000000 },
+      { name: "Graduation support software", amount: 750000 },
+    ]
+  },
+  {
+    name: "Wellness, PE & Athletics",
+    short: "Athletics/PE",
+    total: 40566750,
+    color: "#e74c3c",
+    items: [
+      { name: "Football/Soccer stadium & Baseball/Softball", amount: 20030000 },
+      { name: "Uniforms & equipment (sports & activities)", amount: 4192750 },
+      { name: "Weight room equipment — all secondary sites", amount: 6440000 },
+      { name: "Gymnasium & arena improvements", amount: 8174000 },
+      { name: "Pool improvements", amount: 730000 },
+      { name: "Software & tech for student athlete safety", amount: 666500 },
+      { name: "Sports medicine supplies & UTVs", amount: 320000 },
+      { name: "Uniforms & equipment (misc)", amount: 13500 },
+    ]
+  },
+  {
+    name: "Contingency & Fees",
+    short: "Contingency",
+    total: 5500000,
+    color: "#e67e22",
+    items: [
+      { name: "Contingency, inflation & bond mgmt fees", amount: 5500000 },
+    ]
+  },
+  {
+    name: "Fine Arts",
+    short: "Fine Arts",
+    total: 12803992,
+    color: "#9b59b6",
+    items: [
+      { name: "Fine arts curricular resources", amount: 3625000 },
+      { name: "Fine arts instruments & program items", amount: 5500000 },
+      { name: "Stage lighting, curtains & rigging", amount: 3678992 },
+    ]
+  },
+  {
+    name: "Library Improvements",
+    short: "Libraries",
+    total: 8009250,
+    color: "#1abc9c",
+    items: [
+      { name: "Library improvements & site allocations", amount: 8009250 },
+    ]
+  },
+  {
+    name: "Site Project Funding",
+    short: "Site Repairs",
+    total: 11550000,
+    color: "#3498db",
+    items: [
+      { name: "School site allocations ($70/student)", amount: 11550000 },
+    ]
+  },
+  {
+    name: "Early Childhood & Montessori",
+    short: "Early Childhood",
+    total: 10860000,
+    color: "#2ecc71",
+    items: [
+      { name: "East Tulsa early childhood expansion", amount: 9000000 },
+      { name: "Early childhood & Montessori construction", amount: 1860000 },
+    ]
+  },
+  {
+    name: "STEM Labs & Equipment",
+    short: "STEM",
+    total: 5000000,
+    color: "#00b4d8",
+    items: [
+      { name: "STEM programming and resources", amount: 5000000 },
+    ]
+  },
+  {
+    name: "Playgrounds & Outdoor",
+    short: "Playgrounds",
+    total: 4500000,
+    color: "#27ae60",
+    items: [
+      { name: "Playground structures & outdoor classrooms", amount: 4500000 },
+    ]
+  },
+];
+
+function fmt(n) {
+  if (n >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
+  return '$' + n.toLocaleString();
+}
+function pct(n) { return ((n / TOTAL) * 100).toFixed(1) + '%'; }
+
+// Treemap
+const treemap = document.getElementById('treemap');
+const sorted = [...categories].sort((a,b) => b.total - a.total);
+
+// Simple row-based treemap
+const rows = [
+  sorted.slice(0,2),
+  sorted.slice(2,5),
+  sorted.slice(5,8),
+  sorted.slice(8,10),
+];
+
+rows.forEach(row => {
+  const rowEl = document.createElement('div');
+  rowEl.className = 'tree-row';
+  const rowTotal = row.reduce((s,c) => s + c.total, 0);
+  row.forEach(cat => {
+    const cell = document.createElement('div');
+    cell.className = 'tree-cell';
+    const flex = cat.total / rowTotal;
+    cell.style.flex = flex;
+    cell.style.background = cat.color + '33';
+    cell.style.borderLeft = `3px solid ${cat.color}`;
+    cell.innerHTML = `
+      <div class="cell-pct">${((cat.total/TOTAL)*100).toFixed(0)}%</div>
+      <div class="cell-name">${cat.short}</div>
+      <div class="cell-val">${fmt(cat.total)}</div>
+    `;
+    cell.addEventListener('click', () => showDrilldown(cat));
+    cell.addEventListener('mousemove', (e) => showTip(e, cat.name, cat.total));
+    cell.addEventListener('mouseleave', hideTip);
+    rowEl.appendChild(cell);
+  });
+  treemap.appendChild(rowEl);
+});
+
+// Bar chart
+const barchart = document.getElementById('barchart');
+const barColors = sorted.map(c => c.color);
+sorted.forEach((cat, i) => {
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  row.dataset.name = cat.name;
+  const barPct = (cat.total / TOTAL) * 100;
+  row.innerHTML = `
+    <div class="bar-label">${cat.short}</div>
+    <div class="bar-track">
+      <div class="bar-fill" data-val="${pct(cat.total)}" style="width:${barPct}%;background:${cat.color};"></div>
+    </div>
+  `;
+  row.addEventListener('click', () => showDrilldown(cat));
+  barchart.appendChild(row);
+});
+
+// Drilldown
+function showDrilldown(cat) {
+  const dd = document.getElementById('drilldown');
+  const maxItem = Math.max(...cat.items.map(i => i.amount));
+
+  // highlight bar
+  document.querySelectorAll('.bar-row').forEach(r => {
+    r.classList.toggle('active', r.dataset.name === cat.name);
+  });
+
+  dd.innerHTML = `
+    <div class="drilldown-header">
+      <div class="drilldown-title" style="color:${cat.color}">${cat.name}</div>
+      <div class="drilldown-total">${fmt(cat.total)} &nbsp;·&nbsp; ${pct(cat.total)} of bond</div>
+    </div>
+    <div class="drilldown-items">
+      ${cat.items.sort((a,b) => b.amount - a.amount).map(item => {
+        const itemPct = ((item.amount / cat.total) * 100).toFixed(0);
+        const barW = (item.amount / maxItem * 100).toFixed(0);
+        const flag = item.amount >= 10000000 ? '<span class="flag">MAJOR</span>' : 
+                     item.amount <= 150000 ? '<span class="flag yellow">SMALL</span>' : '';
+        return `
+          <div class="drilldown-item">
+            <div class="item-name">${item.name}${flag}</div>
+            <div class="item-bar-wrap">
+              <div class="item-bar-track">
+                <div class="item-bar-fill" style="width:${barW}%;background:${cat.color};"></div>
+              </div>
+              <div class="item-pct">${itemPct}% of category</div>
+            </div>
+            <div class="item-amount">${fmt(item.amount)}</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+// Tooltip
+const tip = document.getElementById('tooltip');
+function showTip(e, name, amount) {
+  tip.style.display = 'block';
+  tip.innerHTML = `<div class="tt-name">${name}</div><div class="tt-val">${fmt(amount)}</div><div class="tt-pct">${pct(amount)} of total bond</div>`;
+  tip.style.left = (e.clientX + 14) + 'px';
+  tip.style.top = (e.clientY - 10) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+
+// Animate bars on load
+setTimeout(() => {
+  document.querySelectorAll('.bar-fill').forEach(b => {
+    const w = b.style.width;
+    b.style.width = '0';
+    setTimeout(() => b.style.width = w, 50);
+  });
+}, 100);
+</script>
+</body>
+</html>

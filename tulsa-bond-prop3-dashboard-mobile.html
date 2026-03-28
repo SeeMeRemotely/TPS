@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tulsa Public Schools Bond — Student & Staff Technology</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080f1a;
+    --surface: #0e1929;
+    --surface2: #162033;
+    --border: #1a2d45;
+    --accent: #7c3aed;
+    --accent-bright: #a78bfa;
+    --accent2: #06b6d4;
+    --accent3: #f43f5e;
+    --accent4: #10b981;
+    --text: #e2e8f0;
+    --muted: #4d6180;
+    --total: 104783325;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(124,58,237,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(6,182,212,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    padding: 40px 48px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+  .header-left h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 64px);
+    letter-spacing: 2px;
+    line-height: 1;
+    color: var(--text);
+  }
+  .header-left h1 span { color: var(--accent-bright); }
+  .header-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .total-pill {
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    padding: 10px 24px;
+    border-radius: 4px;
+    white-space: nowrap;
+    box-shadow: 0 0 32px rgba(124,58,237,0.4);
+  }
+  .total-pill small {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    font-weight: 600;
+    margin-bottom: 2px;
+    opacity: 0.8;
+  }
+
+  .main { padding: 32px 48px; max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .insights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .insight-card:hover { border-color: var(--accent-bright); }
+  .insight-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .insight-card.purple::before { background: var(--accent-bright); }
+  .insight-card.cyan::before { background: var(--accent2); }
+  .insight-card.red::before { background: var(--accent3); }
+  .insight-card.green::before { background: var(--accent4); }
+  .insight-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .insight-value { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; }
+  .insight-card.purple .insight-value { color: var(--accent-bright); }
+  .insight-card.cyan .insight-value { color: var(--accent2); }
+  .insight-card.red .insight-value { color: var(--accent3); }
+  .insight-card.green .insight-value { color: var(--accent4); }
+  .insight-sub { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 900px) { .content-grid { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .panel-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .panel-title { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+
+  #treemap { padding: 16px; min-height: 300px; display: flex; flex-direction: column; gap: 6px; }
+  .tree-row { display: flex; gap: 6px; }
+  .tree-cell {
+    border-radius: 6px; padding: 10px 12px; cursor: pointer;
+    transition: filter 0.15s, transform 0.15s; position: relative;
+    overflow: hidden; min-height: 80px; display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .tree-cell:hover { filter: brightness(1.2); transform: scale(1.02); z-index: 2; }
+  .tree-cell .cell-name { font-size: 10px; font-weight: 600; line-height: 1.3; color: rgba(255,255,255,0.9); text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+  .tree-cell .cell-val { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+  .tree-cell .cell-pct { position: absolute; top: 8px; right: 8px; font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: rgba(255,255,255,0.35); }
+
+  #barchart { padding: 16px 20px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; cursor: pointer; padding: 4px 6px; border-radius: 4px; transition: background 0.15s; }
+  .bar-row:hover { background: var(--surface2); }
+  .bar-row.active { background: var(--surface2); border-left: 2px solid var(--accent-bright); padding-left: 4px; }
+  .bar-label { font-size: 11px; color: var(--muted); width: 150px; flex-shrink: 0; line-height: 1.3; }
+  .bar-track { flex: 1; height: 20px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.7s cubic-bezier(0.16,1,0.3,1); position: relative; }
+  .bar-fill::after { content: attr(data-val); position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: rgba(255,255,255,0.7); white-space: nowrap; font-weight: 600; }
+
+  .drilldown { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 32px; overflow: hidden; }
+  .drilldown-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .drilldown-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; }
+  .drilldown-total { font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--accent2); }
+  .drilldown-items { padding: 0; }
+  .drilldown-item { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  .drilldown-item:last-child { border-bottom: none; }
+  .drilldown-item:hover { background: var(--surface2); }
+  .item-name { font-size: 13px; line-height: 1.4; }
+  .item-bar-wrap { width: 120px; }
+  .item-bar-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .item-bar-fill { height: 100%; border-radius: 3px; }
+  .item-amount { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent4); text-align: right; white-space: nowrap; }
+  .item-pct { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-align: right; }
+
+  /* device split visual */
+  .device-split {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent2);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+  .device-split h3 { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--accent2); margin-bottom: 16px; }
+  .device-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .device-label { font-size: 12px; width: 200px; flex-shrink: 0; }
+  .device-track { flex: 1; height: 28px; background: var(--bg); border-radius: 4px; overflow: hidden; position: relative; }
+  .device-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(0,0,0,0.8); font-weight: 600; transition: width 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .device-amount { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); width: 70px; text-align: right; flex-shrink: 0; }
+  .device-ratio { font-size: 11px; color: var(--muted); margin-top: 6px; padding-left: 214px; }
+
+  .findings { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent3); border-radius: 10px; padding: 24px; margin-bottom: 32px; }
+  .findings h3 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; color: var(--accent3); margin-bottom: 16px; }
+  .finding-list { display: flex; flex-direction: column; gap: 12px; }
+  .finding { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; background: var(--surface2); border-radius: 6px; }
+  .finding-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .finding-text { font-size: 13px; line-height: 1.6; color: var(--text); }
+  .finding-text strong { color: var(--accent-bright); }
+
+  #tooltip { position: fixed; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; font-size: 12px; pointer-events: none; z-index: 999; display: none; max-width: 240px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+  #tooltip .tt-name { font-weight: 600; margin-bottom: 4px; color: var(--accent-bright); }
+  #tooltip .tt-val { font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+  #tooltip .tt-pct { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+  .select-hint { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; text-align: center; padding: 10px; }
+  .flag { display: inline-block; font-size: 9px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 1px; padding: 2px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle; font-weight: 600; }
+  .flag.red { background: var(--accent3); color: #fff; }
+  .flag.yellow { background: #f59e0b; color: #000; }
+  .flag.purple { background: var(--accent); color: #fff; }
+
+
+  /* ===== MOBILE RESPONSIVE UPGRADE ===== */
+  html { -webkit-text-size-adjust: 100%; }
+  body { overflow-x: hidden; }
+
+  nav {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .tab { scroll-snap-align: start; }
+
+  @media (max-width: 1100px) {
+    .view, .main { padding-left: 24px !important; padding-right: 24px !important; }
+    header { padding-left: 24px !important; padding-right: 24px !important; }
+    .hero { padding-top: 24px; padding-bottom: 32px; }
+    .prop-view-header h2 { font-size: 40px; }
+    .top-bar-wrap { width: 150px; }
+  }
+
+  @media (max-width: 760px) {
+    header {
+      padding: 18px 16px 16px !important;
+      align-items: flex-start !important;
+      gap: 14px !important;
+    }
+    .header-left,
+    .header-left h1,
+    .header-sub,
+    .total-pill,
+    .hero-label,
+    .hero-sub,
+    .prop-view-header,
+    .pv-sub {
+      max-width: 100%;
+    }
+    .header-left h1 {
+      font-size: clamp(28px, 10vw, 44px) !important;
+      letter-spacing: 1px !important;
+    }
+    .header-sub,
+    .hero-label,
+    .section-title,
+    .panel-title,
+    .pv-sub,
+    .context-label {
+      font-size: 10px !important;
+      letter-spacing: 2px !important;
+      line-height: 1.5;
+    }
+    .total-pill {
+      width: 100%;
+      font-size: 24px !important;
+      line-height: 1.05;
+      padding: 12px 14px !important;
+    }
+    .main,
+    .view {
+      padding: 18px 16px 28px !important;
+    }
+    .hero {
+      padding: 12px 0 24px;
+      margin-bottom: 24px;
+    }
+    .hero-total {
+      font-size: clamp(40px, 16vw, 68px) !important;
+      letter-spacing: 2px !important;
+      line-height: 0.95;
+      overflow-wrap: anywhere;
+    }
+    .hero-sub {
+      font-size: 13px !important;
+      line-height: 1.5;
+      margin-top: 12px !important;
+    }
+    nav {
+      top: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .tab {
+      padding: 13px 14px !important;
+      font-size: 10px !important;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+    }
+
+    .prop-cards,
+    .insights,
+    .fee-grid,
+    .fleet-grid,
+    .compare-grid,
+    .content-grid,
+    .iv-grid {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+
+    .prop-card,
+    .insight-card,
+    .fee-card,
+    .compare-card,
+    .fleet-card,
+    .panel,
+    .findings,
+    .compare-panel,
+    .device-split,
+    .fleet-visual,
+    .context-bar {
+      border-radius: 10px !important;
+    }
+
+    .prop-card,
+    .insight-card,
+    .fee-card,
+    .compare-card,
+    .findings,
+    .compare-panel,
+    .device-split,
+    .fleet-visual {
+      padding: 16px !important;
+    }
+
+    .prop-name { font-size: 20px !important; }
+    .prop-amount,
+    .fee-amount {
+      font-size: 30px !important;
+      letter-spacing: 1px !important;
+    }
+    .prop-share,
+    .fee-pct,
+    .insight-sub,
+    .finding-text,
+    .concern-text,
+    .fleet-sub {
+      font-size: 12px !important;
+      line-height: 1.55;
+    }
+    .open-hint { margin-top: 10px !important; }
+
+    .stacked-bar {
+      height: auto !important;
+      min-height: 44px;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: transparent !important;
+      overflow: visible !important;
+    }
+    .stacked-seg {
+      min-height: 44px;
+      border-radius: 6px;
+      flex: 1 1 calc(50% - 2px);
+      width: auto !important;
+    }
+    .stacked-seg span {
+      font-size: 10px;
+      white-space: normal !important;
+      text-align: center;
+      line-height: 1.2;
+      padding: 6px 8px !important;
+    }
+    .stacked-legend { gap: 10px !important; }
+    .legend-item { font-size: 11px !important; }
+
+    .top-item {
+      grid-template-columns: auto 1fr !important;
+      align-items: start !important;
+      gap: 10px 12px !important;
+      padding: 12px !important;
+    }
+    .top-info { grid-column: 2; }
+    .top-bar-wrap {
+      grid-column: 1 / -1;
+      width: 100% !important;
+    }
+    .top-amount {
+      grid-column: 1 / -1;
+      text-align: left !important;
+      font-size: 22px !important;
+    }
+    .top-name { font-size: 13px !important; }
+
+    .concern,
+    .finding {
+      flex-direction: column;
+      gap: 10px !important;
+      padding: 14px !important;
+    }
+    .concern-tag { align-self: flex-start; }
+
+    .panel-header,
+    .drilldown-header,
+    .iv-panel-header,
+    .iv-dd-header {
+      padding: 14px 16px !important;
+      gap: 8px !important;
+      align-items: flex-start !important;
+    }
+
+    #treemap,
+    #barchart,
+    .iv-bar-chart {
+      padding: 14px 12px !important;
+    }
+
+    .tree-row {
+      flex-direction: column;
+      gap: 8px !important;
+    }
+    .tree-cell {
+      min-height: 92px !important;
+      width: 100% !important;
+      flex: none !important;
+      padding: 12px !important;
+    }
+    .tree-cell .cell-name {
+      font-size: 12px !important;
+      line-height: 1.35 !important;
+      max-width: calc(100% - 48px);
+    }
+    .tree-cell .cell-val { font-size: 11px !important; }
+    .tree-cell .cell-pct {
+      font-size: 18px !important;
+      top: 10px !important;
+      right: 10px !important;
+    }
+
+    .bar-row,
+    .iv-bar-row {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 6px !important;
+      padding: 8px 8px !important;
+      margin-bottom: 8px !important;
+    }
+    .bar-label,
+    .iv-bar-label {
+      width: auto !important;
+      font-size: 12px !important;
+      color: var(--text) !important;
+    }
+    .bar-track,
+    .iv-bar-track {
+      width: 100%;
+      min-height: 22px;
+    }
+    .bar-fill::after,
+    .iv-bar-fill::after {
+      font-size: 9px !important;
+      right: 8px !important;
+    }
+
+    .drilldown,
+    .iv-drilldown {
+      margin-bottom: 20px !important;
+    }
+    .drilldown-title,
+    .iv-dd-title {
+      font-size: 19px !important;
+      line-height: 1.1;
+    }
+    .drilldown-total,
+    .iv-dd-total {
+      font-size: 12px !important;
+      line-height: 1.5;
+    }
+
+    .drilldown-item,
+    .iv-dd-item {
+      grid-template-columns: 1fr !important;
+      gap: 8px !important;
+      align-items: start !important;
+      padding: 12px 16px !important;
+    }
+    .item-name,
+    .iv-dd-name {
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+    }
+    .item-bar-wrap,
+    .iv-dd-bar-wrap {
+      width: 100% !important;
+    }
+    .item-amount,
+    .iv-dd-amount,
+    .item-pct,
+    .iv-dd-pct {
+      text-align: left !important;
+    }
+    .item-amount,
+    .iv-dd-amount {
+      font-size: 13px !important;
+    }
+
+    .device-row {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 6px !important;
+      margin-bottom: 16px !important;
+    }
+    .device-label,
+    .device-amount {
+      width: auto !important;
+      text-align: left !important;
+    }
+    .device-track {
+      width: 100%;
+      min-height: 28px;
+    }
+    .device-ratio {
+      padding-left: 0 !important;
+      font-size: 11px !important;
+      line-height: 1.5;
+    }
+
+    .context-bar {
+      padding: 16px !important;
+      align-items: flex-start !important;
+    }
+    .context-total {
+      margin-left: 0 !important;
+      width: 100%;
+      font-size: 16px !important;
+    }
+    .context-pills { gap: 6px !important; }
+    .cpill {
+      font-size: 10px !important;
+      padding: 6px 10px !important;
+    }
+
+    .compare-row {
+      align-items: flex-start !important;
+      gap: 10px;
+      font-size: 12px !important;
+    }
+    .compare-row .prop-label { padding-right: 8px; }
+    #tooltip {
+      max-width: min(240px, calc(100vw - 24px)) !important;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .main,
+    .view,
+    header {
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+    }
+    .hero-total { font-size: clamp(34px, 15vw, 54px) !important; }
+    .prop-view-header h2 { font-size: 30px !important; letter-spacing: 1px !important; }
+    .prop-amount,
+    .fee-amount { font-size: 26px !important; }
+    .stacked-seg { flex-basis: 100%; }
+    .compare-panel h3,
+    .findings h3,
+    .device-split h3,
+    .fleet-visual h3 {
+      font-size: 20px !important;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Tulsa Public Schools<br><span>Student & Staff Technology</span></h1>
+    <div class="header-sub">70% Resolution Category · Proposition 3 · Technology Infrastructure</div>
+  </div>
+  <div class="total-pill">
+    <small>Total Bond</small>
+    $104,783,325
+  </div>
+</header>
+
+<div class="main">
+
+  <div class="insights">
+    <div class="insight-card purple">
+      <div class="insight-label">Smallest of 4 Props</div>
+      <div class="insight-value">$104.8M</div>
+      <div class="insight-sub">Less than half of Prop 1 or Prop 2 in bond size</div>
+    </div>
+    <div class="insight-card cyan">
+      <div class="insight-label">Student Devices</div>
+      <div class="insight-value">40.1%</div>
+      <div class="insight-sub">$42M for student Chromebooks — single largest line item</div>
+    </div>
+    <div class="insight-card red">
+      <div class="insight-label">Cybersecurity Bundle</div>
+      <div class="insight-value">$28.5M</div>
+      <div class="insight-sub">One line item — "cybersecurity, network & software" — no detail given</div>
+    </div>
+    <div class="insight-card green">
+      <div class="insight-label">Staff vs. Student Devices</div>
+      <div class="insight-value">4:1</div>
+      <div class="insight-sub">$42M student devices vs. $10.3M staff computers</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title">Spending Map — Click to drill down</div></div>
+      <div id="treemap"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title">Category Comparison — % of Total Bond</div></div>
+      <div id="barchart"></div>
+    </div>
+  </div>
+
+  <div class="drilldown" id="drilldown">
+    <div class="select-hint">▲ CLICK A CATEGORY ABOVE TO SEE LINE-ITEM BREAKDOWN</div>
+  </div>
+
+  <!-- Device split visual -->
+  <div class="device-split">
+    <h3>📱 Device & Hardware Spend Breakdown</h3>
+    <div class="device-row">
+      <div class="device-label">Student Chromebooks</div>
+      <div class="device-track"><div class="device-fill" id="d1" style="width:0%;background:#a78bfa;">$42.0M</div></div>
+      <div class="device-amount">$42.0M</div>
+    </div>
+    <div class="device-row">
+      <div class="device-label">Staff Computer Devices</div>
+      <div class="device-track"><div class="device-fill" id="d2" style="width:0%;background:#06b6d4;">$10.3M</div></div>
+      <div class="device-amount">$10.3M</div>
+    </div>
+    <div class="device-row">
+      <div class="device-label">School Sound & AV Systems</div>
+      <div class="device-track"><div class="device-fill" id="d3" style="width:0%;background:#10b981;">$7.5M</div></div>
+      <div class="device-amount">$7.5M</div>
+    </div>
+    <div class="device-row">
+      <div class="device-label">Interactive Panels & Displays</div>
+      <div class="device-track"><div class="device-fill" id="d4" style="width:0%;background:#f59e0b;">$5.0M</div></div>
+      <div class="device-amount">$5.0M</div>
+    </div>
+    <div class="device-row">
+      <div class="device-label">Print Services Refresh</div>
+      <div class="device-track"><div class="device-fill" id="d5" style="width:0%;background:#f43f5e;">$3.2M</div></div>
+      <div class="device-amount">$3.2M</div>
+    </div>
+    <div class="device-row">
+      <div class="device-label">Routing Tablets (Bus Drivers)</div>
+      <div class="device-track"><div class="device-fill" id="d6" style="width:0%;background:#8b5cf6;">$300K</div></div>
+      <div class="device-amount">$0.3M</div>
+    </div>
+    <div class="device-row">
+      <div class="device-label">District Comms Studio</div>
+      <div class="device-track"><div class="device-fill" id="d7" style="width:0%;background:#64748b;">$23.5K</div></div>
+      <div class="device-amount">$23.5K</div>
+    </div>
+    <div class="device-ratio">Student devices are 4× the staff device budget — and 61% of all hardware spend in this prop</div>
+  </div>
+
+  <div class="findings">
+    <h3>🔍 What's Hidden in These Numbers</h3>
+    <div class="finding-list">
+      <div class="finding">
+        <div class="finding-icon">💻</div>
+        <div class="finding-text"><strong>$42M for student Chromebooks is the single largest line item in Prop 3.</strong> At the district's ~38,000 student enrollment, that's roughly $1,105 per student device — consistent with Chromebook fleet replacement. But this is bond financing, meaning the district will pay interest on device purchases that may be obsolete before the bond is paid off.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">🔐</div>
+        <div class="finding-text"><strong>$28.47M in "cybersecurity, network, and software investments" is a black box.</strong> It's the 2nd largest line in this entire prop, but there's zero breakdown of what it covers. Is this firewall hardware? Cloud contracts? Staff? Licensing? Voters are being asked to approve $28.5M with a single vague descriptor.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">🏢</div>
+        <div class="finding-text"><strong>Several line items look like operating expenses, not capital investments.</strong> Leave and disability management software ($900K), compensation and job description software ($300K), travel management software ($300K), PDF editing software ($245K), fraud detection software ($175K), and telecom voice licensing ($150K) are HR/admin tools — the kind typically funded through operating budgets, not bonds. Using bond money for these means paying interest on software subscriptions.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">📺</div>
+        <div class="finding-text"><strong>$7.5M for school sound and AV systems appears in both Prop 2 (security/intercom) and Prop 3 (teaching tech).</strong> The Prop 2 intercom/cabling refresh was $9.83M. These categories likely overlap in scope — worth verifying there's no double-counting between the two propositions.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">🖨️</div>
+        <div class="finding-text"><strong>$3.2M for "print services refresh" in a technology bond is notable.</strong> Most districts are moving away from print infrastructure, not refreshing it. This could be managed print services (outsourced fleet), but the line item gives no indication of what's actually being purchased or contracted.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">📡</div>
+        <div class="finding-text"><strong>No networking infrastructure line item exists in this bond.</strong> With $42M in student devices and $5M in interactive panels, there's no visible spend on Wi-Fi access points, switches, or cabling upgrades to support that load — unless it's buried in the $28.5M cybersecurity/network bundle. That opacity matters.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div id="tooltip"></div>
+
+<script>
+const TOTAL = 104783325;
+
+const categories = [
+  {
+    name: "Student & Teaching Technology",
+    short: "Student/Teaching Tech",
+    total: 68323500,
+    color: "#a78bfa",
+    items: [
+      { name: "Student computer devices (Chromebooks)", amount: 42000000 },
+      { name: "Staff computer devices", amount: 10300000 },
+      { name: "School sound and AV systems", amount: 7500000 },
+      { name: "Interactive panels and display screens", amount: 5000000 },
+      { name: "Print services refresh", amount: 3200000 },
+      { name: "Routing tablets for bus drivers", amount: 300000 },
+      { name: "District communications studio and equipment", amount: 23500 },
+    ]
+  },
+  {
+    name: "Cybersecurity, Data & Networks",
+    short: "Cyber/Network",
+    total: 33729825,
+    color: "#06b6d4",
+    items: [
+      { name: "Cybersecurity, network, and software investments", amount: 28470000 },
+      { name: "Resource and asset management software", amount: 2075000 },
+      { name: "Leave and disability management software", amount: 900000 },
+      { name: "Cybersecurity internal testing and support", amount: 650000 },
+      { name: "Enrollment platform software", amount: 464825 },
+      { name: "Compensation and job description software", amount: 300000 },
+      { name: "Travel management software", amount: 300000 },
+      { name: "PDF editing software", amount: 245000 },
+      { name: "Fraud detection and reporting software", amount: 175000 },
+      { name: "Telecommunications voice licensing", amount: 150000 },
+    ]
+  },
+  {
+    name: "Contingency & Fees",
+    short: "Contingency",
+    total: 2730000,
+    color: "#e67e22",
+    items: [
+      { name: "Contingency, inflation & bond management fees", amount: 2730000 },
+    ]
+  },
+];
+
+function fmt(n) {
+  if (n >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return '$' + (n/1000).toFixed(0) + 'K';
+  return '$' + n.toLocaleString();
+}
+function pct(n) { return ((n / TOTAL) * 100).toFixed(1) + '%'; }
+
+// Treemap — just 3 categories, single row layout
+const treemap = document.getElementById('treemap');
+const sorted = [...categories].sort((a,b) => b.total - a.total);
+
+const rowEl = document.createElement('div');
+rowEl.className = 'tree-row';
+rowEl.style.height = '260px';
+sorted.forEach(cat => {
+  const cell = document.createElement('div');
+  cell.className = 'tree-cell';
+  cell.style.flex = cat.total / TOTAL;
+  cell.style.background = cat.color + '28';
+  cell.style.borderLeft = `3px solid ${cat.color}`;
+  cell.style.minHeight = '260px';
+  cell.innerHTML = `
+    <div class="cell-pct">${((cat.total/TOTAL)*100).toFixed(0)}%</div>
+    <div class="cell-name">${cat.short}</div>
+    <div class="cell-val">${fmt(cat.total)}</div>
+  `;
+  cell.addEventListener('click', () => showDrilldown(cat));
+  cell.addEventListener('mousemove', (e) => showTip(e, cat.name, cat.total));
+  cell.addEventListener('mouseleave', hideTip);
+  rowEl.appendChild(cell);
+});
+treemap.appendChild(rowEl);
+
+// Bar chart
+const barchart = document.getElementById('barchart');
+sorted.forEach(cat => {
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  row.dataset.name = cat.name;
+  const barPct = (cat.total / TOTAL) * 100;
+  row.innerHTML = `
+    <div class="bar-label">${cat.short}</div>
+    <div class="bar-track">
+      <div class="bar-fill" data-val="${pct(cat.total)}" style="width:${barPct}%;background:${cat.color};"></div>
+    </div>
+  `;
+  row.addEventListener('click', () => showDrilldown(cat));
+  barchart.appendChild(row);
+});
+
+function showDrilldown(cat) {
+  const dd = document.getElementById('drilldown');
+  const maxItem = Math.max(...cat.items.map(i => i.amount));
+  document.querySelectorAll('.bar-row').forEach(r => r.classList.toggle('active', r.dataset.name === cat.name));
+  dd.innerHTML = `
+    <div class="drilldown-header">
+      <div class="drilldown-title" style="color:${cat.color}">${cat.name}</div>
+      <div class="drilldown-total">${fmt(cat.total)} &nbsp;·&nbsp; ${pct(cat.total)} of bond</div>
+    </div>
+    <div class="drilldown-items">
+      ${cat.items.sort((a,b) => b.amount - a.amount).map(item => {
+        const ip = ((item.amount / cat.total)*100).toFixed(0);
+        const bw = (item.amount / maxItem * 100).toFixed(0);
+        const flag = item.amount >= 10000000 ? '<span class="flag purple">MAJOR</span>' :
+                     item.amount <= 300000 ? '<span class="flag yellow">SMALL</span>' : '';
+        const opex = ['Leave and disability management software','Compensation and job description software','Travel management software','PDF editing software','Fraud detection and reporting software','Telecommunications voice licensing'].includes(item.name)
+          ? '<span class="flag red">OPEX?</span>' : '';
+        return `<div class="drilldown-item">
+          <div class="item-name">${item.name}${flag}${opex}</div>
+          <div class="item-bar-wrap">
+            <div class="item-bar-track"><div class="item-bar-fill" style="width:${bw}%;background:${cat.color};"></div></div>
+            <div class="item-pct">${ip}% of category</div>
+          </div>
+          <div class="item-amount">${fmt(item.amount)}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+const tip = document.getElementById('tooltip');
+function showTip(e, name, amount) {
+  tip.style.display = 'block';
+  tip.innerHTML = `<div class="tt-name">${name}</div><div class="tt-val">${fmt(amount)}</div><div class="tt-pct">${pct(amount)} of total bond</div>`;
+  tip.style.left = (e.clientX + 14) + 'px';
+  tip.style.top = (e.clientY - 10) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+
+// Animate bars
+setTimeout(() => {
+  document.querySelectorAll('.bar-fill').forEach(b => {
+    const w = b.style.width; b.style.width = '0';
+    setTimeout(() => b.style.width = w, 80);
+  });
+  // Device bars
+  const deviceData = [
+    { id:'d1', pct: 42000000/68323500*100 },
+    { id:'d2', pct: 10300000/68323500*100 },
+    { id:'d3', pct: 7500000/68323500*100 },
+    { id:'d4', pct: 5000000/68323500*100 },
+    { id:'d5', pct: 3200000/68323500*100 },
+    { id:'d6', pct: 300000/68323500*100 },
+    { id:'d7', pct: 23500/68323500*2 },
+  ];
+  deviceData.forEach(d => {
+    const el = document.getElementById(d.id);
+    if (el) setTimeout(() => el.style.width = d.pct + '%', 200);
+  });
+}, 100);
+</script>
+</body>
+</html>

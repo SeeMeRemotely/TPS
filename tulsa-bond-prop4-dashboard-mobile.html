@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tulsa Public Schools Bond — Transportation</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1008;
+    --surface: #111a0d;
+    --surface2: #192412;
+    --border: #1e3018;
+    --accent: #84cc16;
+    --accent-dark: #4d7c0f;
+    --accent2: #fb923c;
+    --accent3: #f43f5e;
+    --accent4: #38bdf8;
+    --text: #e8f0e2;
+    --muted: #4a6640;
+    --total: 27229478;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 10% 80%, rgba(132,204,22,0.05) 0%, transparent 55%),
+                radial-gradient(ellipse at 90% 10%, rgba(251,146,60,0.04) 0%, transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    padding: 40px 48px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+  .header-left h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 64px);
+    letter-spacing: 2px;
+    line-height: 1;
+    color: var(--text);
+  }
+  .header-left h1 span { color: var(--accent); }
+  .header-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .total-pill {
+    background: var(--accent);
+    color: #000;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    padding: 10px 24px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .total-pill small { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 3px; font-weight: 600; margin-bottom: 2px; }
+
+  .main { padding: 32px 48px; max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .insights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .insight-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; position: relative; overflow: hidden; transition: border-color 0.2s; }
+  .insight-card:hover { border-color: var(--accent); }
+  .insight-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .insight-card.green::before { background: var(--accent); }
+  .insight-card.orange::before { background: var(--accent2); }
+  .insight-card.red::before { background: var(--accent3); }
+  .insight-card.blue::before { background: var(--accent4); }
+  .insight-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .insight-value { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; }
+  .insight-card.green .insight-value { color: var(--accent); }
+  .insight-card.orange .insight-value { color: var(--accent2); }
+  .insight-card.red .insight-value { color: var(--accent3); }
+  .insight-card.blue .insight-value { color: var(--accent4); }
+  .insight-sub { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+  @media (max-width: 900px) { .content-grid { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .panel-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .panel-title { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+
+  #treemap { padding: 16px; min-height: 300px; display: flex; flex-direction: column; gap: 6px; }
+  .tree-row { display: flex; gap: 6px; }
+  .tree-cell {
+    border-radius: 6px; padding: 10px 12px; cursor: pointer;
+    transition: filter 0.15s, transform 0.15s; position: relative;
+    overflow: hidden; min-height: 70px; display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .tree-cell:hover { filter: brightness(1.2); transform: scale(1.02); z-index: 2; }
+  .tree-cell .cell-name { font-size: 10px; font-weight: 600; line-height: 1.3; color: rgba(255,255,255,0.9); text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+  .tree-cell .cell-val { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+  .tree-cell .cell-pct { position: absolute; top: 8px; right: 8px; font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: rgba(255,255,255,0.3); }
+
+  #barchart { padding: 16px 20px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; cursor: pointer; padding: 4px 6px; border-radius: 4px; transition: background 0.15s; }
+  .bar-row:hover { background: var(--surface2); }
+  .bar-row.active { background: var(--surface2); border-left: 2px solid var(--accent); padding-left: 4px; }
+  .bar-label { font-size: 11px; color: var(--muted); width: 150px; flex-shrink: 0; line-height: 1.3; }
+  .bar-track { flex: 1; height: 20px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.7s cubic-bezier(0.16,1,0.3,1); position: relative; }
+  .bar-fill::after { content: attr(data-val); position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: rgba(0,0,0,0.75); white-space: nowrap; font-weight: 600; }
+
+  .drilldown { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 32px; overflow: hidden; }
+  .drilldown-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .drilldown-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; }
+  .drilldown-total { font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--accent); }
+  .drilldown-items { padding: 0; }
+  .drilldown-item { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  .drilldown-item:last-child { border-bottom: none; }
+  .drilldown-item:hover { background: var(--surface2); }
+  .item-name { font-size: 13px; line-height: 1.4; }
+  .item-bar-wrap { width: 120px; }
+  .item-bar-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .item-bar-fill { height: 100%; border-radius: 3px; }
+  .item-amount { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent2); text-align: right; white-space: nowrap; }
+  .item-pct { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-align: right; }
+
+  /* fleet visual */
+  .fleet-visual {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+  .fleet-visual h3 { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--accent); margin-bottom: 6px; }
+  .fleet-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+  .fleet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .fleet-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .fleet-icon { font-size: 24px; margin-bottom: 8px; }
+  .fleet-name { font-size: 11px; color: var(--muted); margin-bottom: 4px; line-height: 1.3; }
+  .fleet-amount { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--accent); letter-spacing: 1px; }
+  .fleet-pct { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .findings { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent3); border-radius: 10px; padding: 24px; margin-bottom: 32px; }
+  .findings h3 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; color: var(--accent3); margin-bottom: 16px; }
+  .finding-list { display: flex; flex-direction: column; gap: 12px; }
+  .finding { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; background: var(--surface2); border-radius: 6px; }
+  .finding-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .finding-text { font-size: 13px; line-height: 1.6; color: var(--text); }
+  .finding-text strong { color: var(--accent); }
+
+  /* context in all 4 props */
+  .context-bar {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .context-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; flex-shrink: 0; }
+  .context-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cpill { font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 4px 12px; border-radius: 20px; border: 1px solid; }
+  .cpill.p1 { border-color: #f5a623; color: #f5a623; }
+  .cpill.p2 { border-color: #38bdf8; color: #38bdf8; }
+  .cpill.p3 { border-color: #a78bfa; color: #a78bfa; }
+  .cpill.p4 { border-color: #84cc16; color: #84cc16; background: rgba(132,204,22,0.1); }
+  .context-total { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--text); letter-spacing: 1px; margin-left: auto; }
+
+  #tooltip { position: fixed; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; font-size: 12px; pointer-events: none; z-index: 999; display: none; max-width: 240px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+  #tooltip .tt-name { font-weight: 600; margin-bottom: 4px; color: var(--accent); }
+  #tooltip .tt-val { font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+  #tooltip .tt-pct { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+  .select-hint { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; text-align: center; padding: 10px; }
+  .flag { display: inline-block; font-size: 9px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 1px; padding: 2px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle; font-weight: 600; }
+  .flag.green { background: var(--accent); color: #000; }
+  .flag.yellow { background: #f59e0b; color: #000; }
+
+
+  /* ===== MOBILE RESPONSIVE UPGRADE ===== */
+  html { -webkit-text-size-adjust: 100%; }
+  body { overflow-x: hidden; }
+
+  nav {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .tab { scroll-snap-align: start; }
+
+  @media (max-width: 1100px) {
+    .view, .main { padding-left: 24px !important; padding-right: 24px !important; }
+    header { padding-left: 24px !important; padding-right: 24px !important; }
+    .hero { padding-top: 24px; padding-bottom: 32px; }
+    .prop-view-header h2 { font-size: 40px; }
+    .top-bar-wrap { width: 150px; }
+  }
+
+  @media (max-width: 760px) {
+    header {
+      padding: 18px 16px 16px !important;
+      align-items: flex-start !important;
+      gap: 14px !important;
+    }
+    .header-left,
+    .header-left h1,
+    .header-sub,
+    .total-pill,
+    .hero-label,
+    .hero-sub,
+    .prop-view-header,
+    .pv-sub {
+      max-width: 100%;
+    }
+    .header-left h1 {
+      font-size: clamp(28px, 10vw, 44px) !important;
+      letter-spacing: 1px !important;
+    }
+    .header-sub,
+    .hero-label,
+    .section-title,
+    .panel-title,
+    .pv-sub,
+    .context-label {
+      font-size: 10px !important;
+      letter-spacing: 2px !important;
+      line-height: 1.5;
+    }
+    .total-pill {
+      width: 100%;
+      font-size: 24px !important;
+      line-height: 1.05;
+      padding: 12px 14px !important;
+    }
+    .main,
+    .view {
+      padding: 18px 16px 28px !important;
+    }
+    .hero {
+      padding: 12px 0 24px;
+      margin-bottom: 24px;
+    }
+    .hero-total {
+      font-size: clamp(40px, 16vw, 68px) !important;
+      letter-spacing: 2px !important;
+      line-height: 0.95;
+      overflow-wrap: anywhere;
+    }
+    .hero-sub {
+      font-size: 13px !important;
+      line-height: 1.5;
+      margin-top: 12px !important;
+    }
+    nav {
+      top: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .tab {
+      padding: 13px 14px !important;
+      font-size: 10px !important;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+    }
+
+    .prop-cards,
+    .insights,
+    .fee-grid,
+    .fleet-grid,
+    .compare-grid,
+    .content-grid,
+    .iv-grid {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+
+    .prop-card,
+    .insight-card,
+    .fee-card,
+    .compare-card,
+    .fleet-card,
+    .panel,
+    .findings,
+    .compare-panel,
+    .device-split,
+    .fleet-visual,
+    .context-bar {
+      border-radius: 10px !important;
+    }
+
+    .prop-card,
+    .insight-card,
+    .fee-card,
+    .compare-card,
+    .findings,
+    .compare-panel,
+    .device-split,
+    .fleet-visual {
+      padding: 16px !important;
+    }
+
+    .prop-name { font-size: 20px !important; }
+    .prop-amount,
+    .fee-amount {
+      font-size: 30px !important;
+      letter-spacing: 1px !important;
+    }
+    .prop-share,
+    .fee-pct,
+    .insight-sub,
+    .finding-text,
+    .concern-text,
+    .fleet-sub {
+      font-size: 12px !important;
+      line-height: 1.55;
+    }
+    .open-hint { margin-top: 10px !important; }
+
+    .stacked-bar {
+      height: auto !important;
+      min-height: 44px;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: transparent !important;
+      overflow: visible !important;
+    }
+    .stacked-seg {
+      min-height: 44px;
+      border-radius: 6px;
+      flex: 1 1 calc(50% - 2px);
+      width: auto !important;
+    }
+    .stacked-seg span {
+      font-size: 10px;
+      white-space: normal !important;
+      text-align: center;
+      line-height: 1.2;
+      padding: 6px 8px !important;
+    }
+    .stacked-legend { gap: 10px !important; }
+    .legend-item { font-size: 11px !important; }
+
+    .top-item {
+      grid-template-columns: auto 1fr !important;
+      align-items: start !important;
+      gap: 10px 12px !important;
+      padding: 12px !important;
+    }
+    .top-info { grid-column: 2; }
+    .top-bar-wrap {
+      grid-column: 1 / -1;
+      width: 100% !important;
+    }
+    .top-amount {
+      grid-column: 1 / -1;
+      text-align: left !important;
+      font-size: 22px !important;
+    }
+    .top-name { font-size: 13px !important; }
+
+    .concern,
+    .finding {
+      flex-direction: column;
+      gap: 10px !important;
+      padding: 14px !important;
+    }
+    .concern-tag { align-self: flex-start; }
+
+    .panel-header,
+    .drilldown-header,
+    .iv-panel-header,
+    .iv-dd-header {
+      padding: 14px 16px !important;
+      gap: 8px !important;
+      align-items: flex-start !important;
+    }
+
+    #treemap,
+    #barchart,
+    .iv-bar-chart {
+      padding: 14px 12px !important;
+    }
+
+    .tree-row {
+      flex-direction: column;
+      gap: 8px !important;
+    }
+    .tree-cell {
+      min-height: 92px !important;
+      width: 100% !important;
+      flex: none !important;
+      padding: 12px !important;
+    }
+    .tree-cell .cell-name {
+      font-size: 12px !important;
+      line-height: 1.35 !important;
+      max-width: calc(100% - 48px);
+    }
+    .tree-cell .cell-val { font-size: 11px !important; }
+    .tree-cell .cell-pct {
+      font-size: 18px !important;
+      top: 10px !important;
+      right: 10px !important;
+    }
+
+    .bar-row,
+    .iv-bar-row {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 6px !important;
+      padding: 8px 8px !important;
+      margin-bottom: 8px !important;
+    }
+    .bar-label,
+    .iv-bar-label {
+      width: auto !important;
+      font-size: 12px !important;
+      color: var(--text) !important;
+    }
+    .bar-track,
+    .iv-bar-track {
+      width: 100%;
+      min-height: 22px;
+    }
+    .bar-fill::after,
+    .iv-bar-fill::after {
+      font-size: 9px !important;
+      right: 8px !important;
+    }
+
+    .drilldown,
+    .iv-drilldown {
+      margin-bottom: 20px !important;
+    }
+    .drilldown-title,
+    .iv-dd-title {
+      font-size: 19px !important;
+      line-height: 1.1;
+    }
+    .drilldown-total,
+    .iv-dd-total {
+      font-size: 12px !important;
+      line-height: 1.5;
+    }
+
+    .drilldown-item,
+    .iv-dd-item {
+      grid-template-columns: 1fr !important;
+      gap: 8px !important;
+      align-items: start !important;
+      padding: 12px 16px !important;
+    }
+    .item-name,
+    .iv-dd-name {
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+    }
+    .item-bar-wrap,
+    .iv-dd-bar-wrap {
+      width: 100% !important;
+    }
+    .item-amount,
+    .iv-dd-amount,
+    .item-pct,
+    .iv-dd-pct {
+      text-align: left !important;
+    }
+    .item-amount,
+    .iv-dd-amount {
+      font-size: 13px !important;
+    }
+
+    .device-row {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 6px !important;
+      margin-bottom: 16px !important;
+    }
+    .device-label,
+    .device-amount {
+      width: auto !important;
+      text-align: left !important;
+    }
+    .device-track {
+      width: 100%;
+      min-height: 28px;
+    }
+    .device-ratio {
+      padding-left: 0 !important;
+      font-size: 11px !important;
+      line-height: 1.5;
+    }
+
+    .context-bar {
+      padding: 16px !important;
+      align-items: flex-start !important;
+    }
+    .context-total {
+      margin-left: 0 !important;
+      width: 100%;
+      font-size: 16px !important;
+    }
+    .context-pills { gap: 6px !important; }
+    .cpill {
+      font-size: 10px !important;
+      padding: 6px 10px !important;
+    }
+
+    .compare-row {
+      align-items: flex-start !important;
+      gap: 10px;
+      font-size: 12px !important;
+    }
+    .compare-row .prop-label { padding-right: 8px; }
+    #tooltip {
+      max-width: min(240px, calc(100vw - 24px)) !important;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .main,
+    .view,
+    header {
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+    }
+    .hero-total { font-size: clamp(34px, 15vw, 54px) !important; }
+    .prop-view-header h2 { font-size: 30px !important; letter-spacing: 1px !important; }
+    .prop-amount,
+    .fee-amount { font-size: 26px !important; }
+    .stacked-seg { flex-basis: 100%; }
+    .compare-panel h3,
+    .findings h3,
+    .device-split h3,
+    .fleet-visual h3 {
+      font-size: 20px !important;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Tulsa Public Schools<br><span>Transportation</span></h1>
+    <div class="header-sub">70% Resolution Category · Proposition 4 · Fleet & Infrastructure</div>
+  </div>
+  <div class="total-pill">
+    <small>Total Bond</small>
+    $27,229,478
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- All 4 props context -->
+  <div class="context-bar">
+    <div class="context-label">All 4 Props</div>
+    <div class="context-pills">
+      <div class="cpill p1">P1 Learning $201.0M</div>
+      <div class="cpill p2">P2 Safety $276.0M</div>
+      <div class="cpill p3">P3 Technology $104.8M</div>
+      <div class="cpill p4">P4 Transportation $27.2M ← you are here</div>
+    </div>
+    <div class="context-total">COMBINED: $609.0M</div>
+  </div>
+
+  <div class="insights">
+    <div class="insight-card green">
+      <div class="insight-label">Smallest Proposition</div>
+      <div class="insight-value">$27.2M</div>
+      <div class="insight-sub">4.5% of the combined $609M four-prop bond</div>
+    </div>
+    <div class="insight-card orange">
+      <div class="insight-label">Yellow Bus Replacements</div>
+      <div class="insight-value">51.5%</div>
+      <div class="insight-sub">$14M — half this prop is new yellow fleet buses</div>
+    </div>
+    <div class="insight-card red">
+      <div class="insight-label">Contingency Fees</div>
+      <div class="insight-value">$680K</div>
+      <div class="insight-sub">Lowest fee reserve of all 4 props — 2.5% of total</div>
+    </div>
+    <div class="insight-card blue">
+      <div class="insight-label">Tech on Buses</div>
+      <div class="insight-value">$559K</div>
+      <div class="insight-sub">Cameras, Wi-Fi & routing software — 2% of this prop</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title">Spending Map — Click to drill down</div></div>
+      <div id="treemap"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title">Category Comparison — % of Total Bond</div></div>
+      <div id="barchart"></div>
+    </div>
+  </div>
+
+  <div class="drilldown" id="drilldown">
+    <div class="select-hint">▲ CLICK A CATEGORY ABOVE TO SEE LINE-ITEM BREAKDOWN</div>
+  </div>
+
+  <!-- Fleet breakdown visual -->
+  <div class="fleet-visual">
+    <h3>🚌 Fleet Investment Breakdown</h3>
+    <div class="fleet-sub">Every vehicle type funded across this proposition</div>
+    <div class="fleet-grid">
+      <div class="fleet-card">
+        <div class="fleet-icon">🚌</div>
+        <div class="fleet-name">Yellow Fleet Replacements</div>
+        <div class="fleet-amount">$14.0M</div>
+        <div class="fleet-pct">51.5% of prop</div>
+      </div>
+      <div class="fleet-card">
+        <div class="fleet-icon">🚐</div>
+        <div class="fleet-name">Service / Support Fleet, Mowers & Special Equipment</div>
+        <div class="fleet-amount">$5.6M</div>
+        <div class="fleet-pct">20.6% of prop</div>
+      </div>
+      <div class="fleet-card">
+        <div class="fleet-icon">🔧</div>
+        <div class="fleet-name">Bus Parts & Repairs</div>
+        <div class="fleet-amount">$3.0M</div>
+        <div class="fleet-pct">11.0% of prop</div>
+      </div>
+      <div class="fleet-card">
+        <div class="fleet-icon">🏈</div>
+        <div class="fleet-name">Activity Bus Replacements</div>
+        <div class="fleet-amount">$1.67M</div>
+        <div class="fleet-pct">6.1% of prop</div>
+      </div>
+      <div class="fleet-card">
+        <div class="fleet-icon">🚌</div>
+        <div class="fleet-name">Non-CDL Minibuses (Athletics / Schools)</div>
+        <div class="fleet-amount">$1.125M</div>
+        <div class="fleet-pct">4.1% of prop</div>
+      </div>
+      <div class="fleet-card">
+        <div class="fleet-icon">🚗</div>
+        <div class="fleet-name">Driver's Ed Vehicles & Programming</div>
+        <div class="fleet-amount">$575K</div>
+        <div class="fleet-pct">2.1% of prop</div>
+      </div>
+      <div class="fleet-card">
+        <div class="fleet-icon">📡</div>
+        <div class="fleet-name">Fleet Routing Software, Cameras & Wi-Fi</div>
+        <div class="fleet-amount">$559K</div>
+        <div class="fleet-pct">2.1% of prop</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="findings">
+    <h3>🔍 What's Hidden in These Numbers</h3>
+    <div class="finding-list">
+      <div class="finding">
+        <div class="finding-icon">🚌</div>
+        <div class="finding-text"><strong>This is the most straightforward of all four propositions.</strong> Prop 4 is essentially a fleet replacement fund — no opaque software bundles, no administrative bloat, no stadium upgrades dressed up as wellness. What you see is almost entirely vehicles, parts, and maintenance equipment.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">💰</div>
+        <div class="finding-text"><strong>At $14M for yellow bus replacements, the district is likely buying 35–50 buses.</strong> A new full-size school bus runs approximately $110,000–$130,000 depending on spec. If diesel, that's roughly 108–127 buses. If electric, the same budget buys far fewer — typical electric school buses run $350K–$400K each, meaning this budget covers roughly 35–40 EVs. The prop gives no indication of fuel type.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">🔧</div>
+        <div class="finding-text"><strong>$5.6M for "service fleet vehicles, mowers, and special equipment"</strong> is a wide-open category. Maintenance trucks, grounds equipment, and special needs transport could all be buried here. Unlike the bus line, there's no per-vehicle type breakdown — voters can't tell if this is 10 trucks or 100 mowers.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">📡</div>
+        <div class="finding-text"><strong>$559K for bus cameras, Wi-Fi, and routing software overlaps with Prop 3.</strong> Prop 3 included fleet and routing software under technology. It's worth verifying these are distinct scopes — the Prop 3 line was $559,478, identical to this amount, which may indicate the same line was placed in both propositions.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-icon">📐</div>
+        <div class="finding-text"><strong>At $27.2M, Prop 4 is the smallest bond by a large margin</strong> — less than 5% of the combined $609M total. It could realistically be rolled into Prop 2 (facilities) or Prop 3 (technology) without much complexity. Its existence as a separate proposition may reflect Oklahoma bond law structure or school board political strategy around passage thresholds.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div id="tooltip"></div>
+
+<script>
+const TOTAL = 27229478;
+
+const categories = [
+  {
+    name: "Yellow Bus Fleet",
+    short: "Yellow Buses",
+    total: 14020000,
+    color: "#84cc16",
+    items: [
+      { name: "Yellow fleet replacements", amount: 14020000 },
+    ]
+  },
+  {
+    name: "Support Fleet Vehicles",
+    short: "Support Fleet",
+    total: 5600000,
+    color: "#fb923c",
+    items: [
+      { name: "Service fleet vehicles, mowers, and special equipment", amount: 5600000 },
+    ]
+  },
+  {
+    name: "Bus Parts & Repairs",
+    short: "Bus Parts",
+    total: 3000000,
+    color: "#38bdf8",
+    items: [
+      { name: "Bus parts and repairs", amount: 3000000 },
+    ]
+  },
+  {
+    name: "Activity & Specialty Vehicles",
+    short: "Activity Vehicles",
+    total: 3370000,
+    color: "#f59e0b",
+    items: [
+      { name: "Activity bus replacements", amount: 1670000 },
+      { name: "Non-CDL minibuses for athletics/schools/other", amount: 1125000 },
+      { name: "Driver's Ed vehicles and programming", amount: 575000 },
+    ]
+  },
+  {
+    name: "Bus Tech & Software",
+    short: "Bus Tech",
+    total: 559478,
+    color: "#a78bfa",
+    items: [
+      { name: "Upgrade fleet and routing software, cameras & Wi-Fi", amount: 559478 },
+    ]
+  },
+  {
+    name: "Contingency & Fees",
+    short: "Contingency",
+    total: 680000,
+    color: "#e67e22",
+    items: [
+      { name: "Contingency, inflation & bond management fees", amount: 680000 },
+    ]
+  },
+];
+
+function fmt(n) {
+  if (n >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return '$' + (n/1000).toFixed(0) + 'K';
+  return '$' + n.toLocaleString();
+}
+function pct(n) { return ((n / TOTAL) * 100).toFixed(1) + '%'; }
+
+const treemap = document.getElementById('treemap');
+const sorted = [...categories].sort((a,b) => b.total - a.total);
+
+// Two rows: top 3, bottom 3
+[sorted.slice(0,3), sorted.slice(3,6)].forEach(row => {
+  const rowEl = document.createElement('div');
+  rowEl.className = 'tree-row';
+  const rowTotal = row.reduce((s,c) => s + c.total, 0);
+  row.forEach(cat => {
+    const cell = document.createElement('div');
+    cell.className = 'tree-cell';
+    cell.style.flex = cat.total / rowTotal;
+    cell.style.background = cat.color + '28';
+    cell.style.borderLeft = `3px solid ${cat.color}`;
+    cell.innerHTML = `
+      <div class="cell-pct">${((cat.total/TOTAL)*100).toFixed(0)}%</div>
+      <div class="cell-name">${cat.short}</div>
+      <div class="cell-val">${fmt(cat.total)}</div>
+    `;
+    cell.addEventListener('click', () => showDrilldown(cat));
+    cell.addEventListener('mousemove', (e) => showTip(e, cat.name, cat.total));
+    cell.addEventListener('mouseleave', hideTip);
+    rowEl.appendChild(cell);
+  });
+  treemap.appendChild(rowEl);
+});
+
+const barchart = document.getElementById('barchart');
+sorted.forEach(cat => {
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  row.dataset.name = cat.name;
+  row.innerHTML = `
+    <div class="bar-label">${cat.short}</div>
+    <div class="bar-track">
+      <div class="bar-fill" data-val="${pct(cat.total)}" style="width:${(cat.total/TOTAL*100)}%;background:${cat.color};"></div>
+    </div>
+  `;
+  row.addEventListener('click', () => showDrilldown(cat));
+  barchart.appendChild(row);
+});
+
+function showDrilldown(cat) {
+  const dd = document.getElementById('drilldown');
+  const maxItem = Math.max(...cat.items.map(i => i.amount));
+  document.querySelectorAll('.bar-row').forEach(r => r.classList.toggle('active', r.dataset.name === cat.name));
+  dd.innerHTML = `
+    <div class="drilldown-header">
+      <div class="drilldown-title" style="color:${cat.color}">${cat.name}</div>
+      <div class="drilldown-total">${fmt(cat.total)} &nbsp;·&nbsp; ${pct(cat.total)} of bond</div>
+    </div>
+    <div class="drilldown-items">
+      ${cat.items.sort((a,b) => b.amount - a.amount).map(item => {
+        const ip = ((item.amount/cat.total)*100).toFixed(0);
+        const bw = (item.amount/maxItem*100).toFixed(0);
+        const flag = item.amount === cat.total ? '<span class="flag green">SINGLE LINE</span>' : '';
+        return `<div class="drilldown-item">
+          <div class="item-name">${item.name}${flag}</div>
+          <div class="item-bar-wrap">
+            <div class="item-bar-track"><div class="item-bar-fill" style="width:${bw}%;background:${cat.color};"></div></div>
+            <div class="item-pct">${ip}% of category</div>
+          </div>
+          <div class="item-amount">${fmt(item.amount)}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+const tip = document.getElementById('tooltip');
+function showTip(e, name, amount) {
+  tip.style.display = 'block';
+  tip.innerHTML = `<div class="tt-name">${name}</div><div class="tt-val">${fmt(amount)}</div><div class="tt-pct">${pct(amount)} of total bond</div>`;
+  tip.style.left = (e.clientX + 14) + 'px';
+  tip.style.top = (e.clientY - 10) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+
+setTimeout(() => {
+  document.querySelectorAll('.bar-fill').forEach(b => {
+    const w = b.style.width; b.style.width = '0';
+    setTimeout(() => b.style.width = w, 80);
+  });
+}, 100);
+</script>
+</body>
+</html>
